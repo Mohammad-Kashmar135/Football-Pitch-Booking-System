@@ -23,12 +23,12 @@ import "./AvailabilityPage.css";
 
 const PITCH_NOT_FOUND_MESSAGE = "Pitch not found.";
 
-// The two documented 400 messages of GET /pitches/:pitchId/availability (docs/API.md, sections 7 and 14).
+// The documented date-validation messages of GET /pitches/:pitchId/availability.
 // AvailabilityContext exposes only the message text, so the page recognizes these two fixed messages.
 // If the backend changes either message, change it here too. This is the only place that does this check.
 const DATE_ERROR_MESSAGES = [
   "Invalid date. Use the format YYYY-MM-DD.",
-  "Bookings can only be made up to 14 days in advance.",
+  "Bookings can only be made from today up to 14 days in advance.",
 ];
 
 /** `/pitches/:pitchId/book?date=YYYY-MM-DD&start=HH:mm&duration=1|2` (the colon is kept readable). */

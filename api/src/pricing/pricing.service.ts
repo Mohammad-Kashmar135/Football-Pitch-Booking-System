@@ -3,6 +3,7 @@ import { ClockService } from "../common/clock.service";
 import { PEAK_END_HOUR, PEAK_START_HOUR } from "../common/constants";
 import {
   formatHour,
+  isPastSlot,
   isWithinBookingWindow,
   parseHour,
 } from "../common/time.util";
@@ -42,14 +43,21 @@ export class PricingService {
     startTime: string,
     durationHours: number,
   ): Quote {
-    if (!isWithinBookingWindow(date, this.clockService.now())) {
+    const now = this.clockService.now();
+    if (!isWithinBookingWindow(date, now)) {
       throw new BadRequestException(
-        "Bookings can only be made up to 14 days in advance.",
+        "Bookings can only be made from today up to 14 days in advance.",
       );
     }
 
     const startHour = parseHour(startTime);
     const endHour = startHour + durationHours;
+
+    if (isPastSlot(date, startHour, now)) {
+      throw new BadRequestException(
+        "This time has already started or passed. Please choose a future time.",
+      );
+    }
 
     if (
       startHour < parseHour(pitch.openingTime) ||

@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Param,
-  Patch,
-  Post,
-} from "@nestjs/common";
+import { Body, Controller, HttpCode, Param, Patch, Post } from "@nestjs/common";
 import { BookingsService } from "./bookings.service";
 import { CreateBookingDto } from "./dto/CreateBookingDto";
 import { FindBookingDto } from "./dto/FindBookingDto";
@@ -15,17 +7,17 @@ import { CancelBookingDto } from "./dto/CancelBookingDto";
 
 @Controller("bookings")
 export class BookingsController {
-  constructor(private readonly BookingsService: BookingsService) {}
+  constructor(private readonly bookingsService: BookingsService) {}
 
   @Post()
   createBooking(@Body() dto: CreateBookingDto) {
-    return this.BookingsService.createBooking(dto);
+    return this.bookingsService.createBooking(dto);
   }
 
   @Post("find")
   @HttpCode(200)
   findBooking(@Body() dto: FindBookingDto) {
-    return this.BookingsService.findBooking(dto);
+    return this.bookingsService.findBooking(dto);
   }
 
   @Patch(":code/cancel")
@@ -33,6 +25,6 @@ export class BookingsController {
     @Param() params: BookingCodeParamDto,
     @Body() dto: CancelBookingDto,
   ) {
-    return this.BookingsService.cancelBooking(params.code, dto);
+    return this.bookingsService.cancelBooking(params.code, dto);
   }
 }

@@ -1,8 +1,5 @@
-import {
-  BadRequestException,
-  ValidationPipe,
-} from '@nestjs/common';
-import { ValidationError } from 'class-validator';
+import { BadRequestException, ValidationPipe } from "@nestjs/common";
+import { ValidationError } from "class-validator";
 
 /**
  * Returns the first validation message in the same
@@ -21,9 +18,7 @@ function getFirstValidationMessage(
     }
 
     if (error.children && error.children.length > 0) {
-      const childMessage = getFirstValidationMessage(
-        error.children,
-      );
+      const childMessage = getFirstValidationMessage(error.children);
 
       if (childMessage) {
         return childMessage;
@@ -41,12 +36,12 @@ export function createValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     transform: true,
     whitelist: true,
+    forbidNonWhitelisted: true,
     stopAtFirstError: true,
 
     exceptionFactory: (errors: ValidationError[]) => {
       const message =
-        getFirstValidationMessage(errors) ??
-        'Invalid request body.';
+        getFirstValidationMessage(errors) ?? "Invalid request body.";
 
       return new BadRequestException(message);
     },

@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id            String        @id @default(uuid()) @db.Uuid
+  code          String        @unique @db.VarChar(32)
+  pitchId       String        @db.VarChar(64)
+  bookingDate   DateTime      @db.Date
+  startHour     Int
+  endHour       Int
+  durationHours Int
+  customerName  String        @db.VarChar(120)
+  customerPhone String        @db.VarChar(20)
+  totalPrice    Int
+  status        BookingStatus @default(CONFIRMED)
+  createdAt     DateTime      @default(now())
+  cancelledAt   DateTime?
+
+  @@index([pitchId, bookingDate, status])
+  @@map("bookings")
+}

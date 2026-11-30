@@ -1,8 +1,8 @@
-import type { StoredBookingStatus } from "../data/data";
-
+export type StoredBookingStatus = "Confirmed" | "Cancelled";
 export type BookingStatus = StoredBookingStatus | "Completed";
 
 export interface StoredBooking {
+  id?: string;
   code: string;
   pitchId: string;
   date: string;
@@ -17,19 +17,8 @@ export interface StoredBooking {
   cancelledAt?: string;
 }
 
-export interface BookingResponse {
-  code: string;
-  pitchId: string;
+export interface BookingResponse extends Omit<StoredBooking, "id" | "status"> {
   pitchName: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  durationHours: 1 | 2;
-  customerName: string;
-  customerPhone: string;
-  totalPrice: number;
   status: BookingStatus;
   canCancel: boolean;
-  createdAt: string;
-  cancelledAt?: string;
 }

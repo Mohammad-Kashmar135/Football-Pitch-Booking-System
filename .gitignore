@@ -4,6 +4,9 @@ build/
 .next/
 .env
 .env.local
+.env.*.local
+.coverage/
+coverage/
 .DS_Store
 *.log
 *.tsbuildinfo

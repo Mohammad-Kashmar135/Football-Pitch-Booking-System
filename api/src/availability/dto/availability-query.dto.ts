@@ -1,6 +1,6 @@
-import { IsCalendarDate } from '../../common/validators';
+import { IsCalendarDate } from "../../common/validators";
 
 export class AvailabilityQueryDto {
-  @IsCalendarDate({ message: 'Invalid date. Use the format YYYY-MM-DD.' })
-  date: string;
+  @IsCalendarDate({ message: "Invalid date. Use the format YYYY-MM-DD." })
+  date!: string;
 }

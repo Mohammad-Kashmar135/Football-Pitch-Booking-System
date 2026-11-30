@@ -1,6 +1,7 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ?? "http://localhost:3000/api"
-).replace(/\/+$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? "/api").replace(
+  /\/+$/,
+  "",
+);
 
 const NETWORK_ERROR_MESSAGE =
   "Cannot reach the server. Please check your connection and try again.";

@@ -1,15 +1,15 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { BookingsStore } from '../bookings/bookings.store';
-import { ClockService } from '../common/clock.service';
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { BookingsStore } from "../bookings/bookings.store";
+import { ClockService } from "../common/clock.service";
 import {
   formatHour,
   isPastSlot,
   isWithinBookingWindow,
   parseHour,
-} from '../common/time.util';
-import { PitchesService } from '../pitches/pitches.service';
-import { PricingService } from '../pricing/pricing.service';
-import { DayAvailability, Slot, SlotStatus } from './availability.types';
+} from "../common/time.util";
+import { PitchesService } from "../pitches/pitches.service";
+import { PricingService } from "../pricing/pricing.service";
+import { DayAvailability, Slot, SlotStatus } from "./availability.types";
 
 @Injectable()
 export class AvailabilityService {
@@ -20,17 +20,20 @@ export class AvailabilityService {
     private readonly clockService: ClockService,
   ) {}
 
-  getDayAvailability(pitchId: string, date: string): DayAvailability {
+  async getDayAvailability(
+    pitchId: string,
+    date: string,
+  ): Promise<DayAvailability> {
     const pitch = this.pitchesService.findById(pitchId);
     const now = this.clockService.now();
 
     if (!isWithinBookingWindow(date, now)) {
       throw new BadRequestException(
-        'Bookings can only be made up to 14 days in advance.',
+        "Bookings can only be made from today up to 14 days in advance.",
       );
     }
 
-    const bookedHours = this.getBookedHours(pitchId, date);
+    const bookedHours = await this.getBookedHours(pitchId, date);
     const slots: Slot[] = [];
 
     for (
@@ -50,9 +53,15 @@ export class AvailabilityService {
     return { pitchId, date, slots };
   }
 
-  private getBookedHours(pitchId: string, date: string): number[] {
-    const bookedHours: number[] = [];
-    const bookings = this.bookingsStore.findActiveByPitchAndDate(pitchId, date);
+  private async getBookedHours(
+    pitchId: string,
+    date: string,
+  ): Promise<Set<number>> {
+    const bookedHours = new Set<number>();
+    const bookings = await this.bookingsStore.findActiveByPitchAndDate(
+      pitchId,
+      date,
+    );
 
     for (const booking of bookings) {
       for (
@@ -60,10 +69,9 @@ export class AvailabilityService {
         hour < parseHour(booking.endTime);
         hour++
       ) {
-        bookedHours.push(hour);
+        bookedHours.add(hour);
       }
     }
-
     return bookedHours;
   }
 
@@ -71,16 +79,10 @@ export class AvailabilityService {
     date: string,
     hour: number,
     now: Date,
-    bookedHours: number[],
+    bookedHours: Set<number>,
   ): SlotStatus {
-    if (isPastSlot(date, hour, now)) {
-      return 'past';
-    }
-
-    if (bookedHours.includes(hour)) {
-      return 'booked';
-    }
-
-    return 'available';
+    if (isPastSlot(date, hour, now)) return "past";
+    if (bookedHours.has(hour)) return "booked";
+    return "available";
   }
 }
